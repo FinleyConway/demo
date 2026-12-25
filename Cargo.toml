@@ -1,0 +1,8 @@
+[package]
+name = "demo_rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy_ecs = "0.20.1"
+sola-raylib = { version = "6.4.2", features = ["wayland"] }
