@@ -1,4 +1,4 @@
-mod asset_context;
+mod asset;
 mod assets;
 
-pub use asset_context::{AssetContext, TextureID};
+pub use assets::{AssetContext, Assets, TextureID};
