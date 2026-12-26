@@ -1,8 +1,14 @@
+use super::AssetContext;
+use bevy_reflect::PartialReflect;
 use std::marker::PhantomData;
 
 pub trait Handle: Copy {
     fn new(index: usize) -> Self;
     fn index(self) -> usize;
+}
+
+pub trait LoadAsset: PartialReflect + Sized {
+    fn load(assets: &mut AssetContext, path: &str) -> Option<Self>;
 }
 
 pub struct Asset<T, H: Handle> {

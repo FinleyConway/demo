@@ -1,10 +1,16 @@
 use super::{
     asset::handle,
-    asset::{Asset, Handle},
+    asset::{Asset, Handle, LoadAsset},
 };
 use sola_raylib::prelude::*;
 
+// maybe put this into a seperate file?
 handle!(TextureID);
+impl LoadAsset for TextureID {
+    fn load(assets: &mut AssetContext, path: &str) -> Option<Self> {
+        assets.load_texture(path)
+    }
+}
 
 pub struct Assets {
     textures: Asset<Texture2D, TextureID>,
