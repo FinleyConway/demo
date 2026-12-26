@@ -12,11 +12,20 @@ pub struct World {
 }
 
 impl World {
-    pub fn new(window_width: i32, window_height: i32, title: &str) -> Self {
-        let (rl, thread) = sola_raylib::init()
-            .size(window_width, window_height)
-            .title(title)
-            .build();
+    pub fn new(
+        window_width: i32,
+        window_height: i32,
+        title: &str,
+        log_level: Option<TraceLogLevel>,
+    ) -> Self {
+        let mut builder = sola_raylib::init();
+        builder.size(window_width, window_height).title(title);
+
+        if let Some(level) = log_level {
+            builder.log_level(level);
+        }
+
+        let (rl, thread) = builder.build();
 
         return Self {
             raylib: (rl, thread),
@@ -29,7 +38,7 @@ impl World {
     pub fn registry(&mut self) -> &mut world::World {
         return &mut self.registry;
     }
-    
+
     pub fn reflect_component<T: GetTypeRegistration>(&mut self) {
         self.entity_loader.register::<T>();
     }
