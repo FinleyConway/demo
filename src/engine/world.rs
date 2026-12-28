@@ -43,12 +43,13 @@ impl World {
         self.entity_loader.register::<T>();
     }
 
-    pub fn load(&mut self, entity_path: &str) -> io::Result<()> {
+    pub fn load(&mut self, asset_path: &str, entity_path: &str) -> io::Result<()> {
         let path = Path::new(entity_path);
-        let mut asset_context = Assets::to_context(&mut self.assets, &mut self.raylib);
+
+        self.assets.load(&mut self.raylib, asset_path)?;
 
         return self
             .entity_loader
-            .load(&mut self.registry, &mut asset_context, &path);
+            .load(&mut self.registry, &mut self.assets, &path);
     }
 }

@@ -1,5 +1,5 @@
 use super::asset_processor::AssetProcessor;
-use crate::engine::resources::AssetContext;
+use crate::engine::resources::Assets;
 use bevy_ecs::{reflect::ReflectComponent, world::World};
 use bevy_reflect::{GetTypeRegistration, TypeRegistry, serde::TypedReflectDeserializer};
 use serde::de::DeserializeSeed;
@@ -22,12 +22,7 @@ impl EntityLoader {
         self.type_registry.register::<T>();
     }
 
-    pub fn load(
-        &mut self,
-        registry: &mut World,
-        assets: &mut AssetContext,
-        dir: &Path,
-    ) -> io::Result<()> {
+    pub fn load(&mut self, registry: &mut World, assets: &Assets, dir: &Path) -> io::Result<()> {
         for entry in fs::read_dir(dir)? {
             let path = entry?.path();
 
@@ -50,7 +45,7 @@ impl EntityLoader {
     fn spawn(
         &mut self,
         registry: &mut World,
-        assets: &mut AssetContext,
+        assets: &Assets,
         components: EntityDef,
     ) -> io::Result<()> {
         let mut entity = registry.spawn_empty();

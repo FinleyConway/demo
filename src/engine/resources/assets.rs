@@ -1,15 +1,17 @@
 use super::{
     asset::handle,
-    asset::{Asset, Handle, LoadAsset},
+    asset::{Asset, Handle},
 };
-use sola_raylib::prelude::*;
+use serde::Deserialize;
+use sola_raylib::{RaylibHandle, RaylibThread, error::Error, texture::Texture2D};
+use std::{fs, io};
 
-// maybe put this into a seperate file?
 handle!(TextureID);
-impl LoadAsset for TextureID {
-    fn load(assets: &mut AssetContext, path: &str) -> Option<Self> {
-        assets.load_texture(path)
-    }
+
+#[derive(Deserialize)]
+#[serde(tag = "resource_type", rename_all = "snake_case")]
+enum AssetDef {
+    Texture { name: String, file_path: String },
 }
 
 pub struct Assets {
@@ -23,34 +25,50 @@ impl Assets {
         };
     }
 
-    pub fn to_context<'a>(
-        assets: &'a mut Assets,
-        raylib: &'a mut (RaylibHandle, RaylibThread),
-    ) -> AssetContext<'a> {
-        return AssetContext {
-            raylib: raylib,
-            assets: assets,
-        };
+    pub fn load(&mut self, raylib: &mut (RaylibHandle, RaylibThread), dir: &str) -> io::Result<()> {
+        for entry in fs::read_dir(dir)? {
+            let path = entry?.path();
+
+            // skips directories and non json files
+            if !path.is_file() || path.extension().is_none_or(|ext| ext != "json") {
+                continue;
+            }
+
+            let json = fs::read_to_string(&path)?;
+            let asset: AssetDef = serde_json::from_str(&json)?;
+
+            match asset {
+                AssetDef::Texture { name, file_path } => {
+                    self.load_texture(raylib, name, &file_path)
+                        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{e}")))?;
+                }
+            }
+        }
+
+        return Ok(());
     }
-}
 
-pub struct AssetContext<'a> {
-    pub raylib: &'a mut (RaylibHandle, RaylibThread),
-    pub assets: &'a mut Assets,
-}
+    pub fn textures(&self) -> &Asset<Texture2D, TextureID> {
+        return &self.textures;
+    }
 
-impl<'a> AssetContext<'a> {
-    pub fn load_texture(&mut self, path: &str) -> Option<TextureID> {
-        let (handle, thread) = &mut self.raylib;
+    fn load_texture(
+        &mut self,
+        raylib: &mut (RaylibHandle, RaylibThread),
+        name: String,
+        path: &str,
+    ) -> Result<(), Error> {
+        let (handle, thread) = raylib;
 
         let texture = match handle.load_texture(thread, path) {
             Ok(texture) => texture,
             Err(e) => {
-                eprintln!("AssetContext: {e}");
-                return None;
+                return Err(e);
             }
         };
 
-        return Some(self.assets.textures.add(texture));
+        self.textures.add(name, texture);
+
+        return Ok(());
     }
 }

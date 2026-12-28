@@ -15,7 +15,7 @@ pub struct Test {
 }
 
 fn test(query: Query<(Entity, &mut Test)>) {
-    for (entity, test) in &query {
+    for (_, test) in &query {
         println!("{test:?}");
     }
 }
@@ -24,7 +24,10 @@ fn main() {
     let mut world = World::new(640, 480, "Demo", Some(TraceLogLevel::LOG_NONE));
     world.reflect_component::<Test>();
     world
-        .load("/var/home/finley/Projects/Git/demo_rs/entities")
+        .load(
+            "/var/home/finley/Projects/Git/demo_rs/assets/assets",
+            "/var/home/finley/Projects/Git/demo_rs/assets/entities",
+        )
         .unwrap();
 
     let i = world.registry().register_system(test);
